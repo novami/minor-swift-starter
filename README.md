@@ -53,6 +53,11 @@ Without secrets, CI (lint + tests) works; only the release job fails.
 A failing lint/test blocks a merge only with a ruleset on `main` requiring the checks
 `lint / swiftlint` and `test / xctest` (Settings → Rules → Rulesets).
 
+## Updating MinorSwiftCore
+
+Change the tag in `.github/workflows/*.yml` (`uses: …/minor-swift-core/…@<tag>`) and the package version in Xcode
+(Package Dependencies), then commit `Package.resolved` with it.
+
 ## Local development
 
 - Debug builds are signed "to run locally" — no certificate needed; the updater is disabled in them.
