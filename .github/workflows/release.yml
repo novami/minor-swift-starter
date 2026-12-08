@@ -5,26 +5,19 @@ on:
     tags: ["[0-9]+.[0-9]+.[0-9]+"]
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    uses: novami/minor-swift-core/.github/workflows/lint.yml@0.1.6
-
-  test:
-    uses: novami/minor-swift-core/.github/workflows/app-test.yml@0.1.6
-    with:
-      scheme: MinorSwiftStarter
-
+  # Waits for the tests of the tagged commit on main and publishes only when they passed.
   release:
-    needs: [lint, test]
     permissions:
       contents: write
-    uses: novami/minor-swift-core/.github/workflows/app-release.yml@0.1.6
+      checks: read
+    uses: novami/minor-swift-core/.github/workflows/app-release.yml@6a65929d56c4d8eaf04b261a917bef139d4e1fee # main, after 0.1.9
     with:
       scheme: MinorSwiftStarter
     secrets: inherit
