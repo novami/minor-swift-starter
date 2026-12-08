@@ -32,7 +32,8 @@ Build settings live only in `Config/*.xcconfig`; keep the target settings in Xco
   git tag 1.2.3 && git push origin 1.2.3
   ```
 
-- The release workflow fails if the tag differs from `MARKETING_VERSION` or is not on `main`.
+- The release workflow fails if the tag differs from `MARKETING_VERSION`, is not on `main`
+  or the tests of its commit did not pass there.
   It builds, signs with Developer ID, notarizes, staples and publishes `<App>-1.2.3.zip` as a GitHub Release,
   which the in-app updater picks up.
 
@@ -50,15 +51,16 @@ Without secrets, CI (lint + tests) works; only the release job fails.
 
 ## Branch protection
 
-A failing lint/test blocks a merge only with a ruleset on `main` requiring the checks
-`lint / swiftlint` and `test / xctest` (Settings → Rules → Rulesets).
+A failing check blocks a merge only with a ruleset on `main` requiring the checks
+`lint / swiftlint` and `test / xctest` (Settings → Rules → Rulesets). Own pull requests are only linted,
+their tests run on `main` after the merge. Pull requests from forks and Dependabot are tested.
 
 ## Updating MinorSwiftCore
 
-Change the tag in `.github/workflows/*.yml` (`uses: …/minor-swift-core/…@<tag>`) and the package version in Xcode
+Change the tag or commit in `.github/workflows/*.yml` (`uses: …/minor-swift-core/…@<ref>`) and the package version in Xcode
 (Package Dependencies), then commit `Package.resolved` with it.
 
 ## Local development
 
 - Debug builds are signed "to run locally" — no certificate needed; the updater is disabled in them.
-- `swiftlint lint --strict` before pushing (CI uses SwiftLint 0.65.1 with `--strict`, so warnings fail too).
+- The whole test suite and `swiftlint lint --strict` before pushing (CI uses SwiftLint 0.65.1 with `--strict`, so warnings fail too).
