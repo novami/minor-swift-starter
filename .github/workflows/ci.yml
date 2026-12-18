@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, test]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,6 +17,8 @@ jobs:
     uses: novami/minor-swift-core/.github/workflows/lint.yml@6a65929d56c4d8eaf04b261a917bef139d4e1fee # main, after 0.1.9
 
   test:
+    # Pushes to the test branch are only linted, the pull request from it is tested locally before the push.
+    if: github.event_name != 'push' || github.ref_name != 'test'
     uses: novami/minor-swift-core/.github/workflows/app-test.yml@f5b903c7a4a9fcb99b8f4be4f55d21252c2bd491 # main, after 0.1.17
     with:
       scheme: MinorSwiftStarter
